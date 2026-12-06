@@ -3,13 +3,12 @@ pandas
 openai
 sentence-transformers
 scikit-learn
-pickle-mixin
 joblib
-dotenv
+python-dotenv
 openpyxl
 seaborn
 xgboost
-imblearn
+imbalanced-learn
 shap
 spacy
 vaderSentiment

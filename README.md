@@ -1,6 +1,8 @@
-# **README**
+# HackLab: telecom churn prediction and complaint analysis
 
-This repository contains the code for the HackLab challenge made by
+Fork of [beatricecitterio/hacklab](https://github.com/beatricecitterio/hacklab).
+
+This repository contains the code for the HackLab challenge, made by
 - Beatrice Citterio
 - Filippo Focaccia
 - Giulio Pirotta
@@ -29,6 +31,7 @@ Perform textual analysis on customer complaints and leverage generative AI tools
 - Predict the churn probability of a customer from their past complaints
 
 2. **Customer churn prediction**:
+Upload a CSV or Excel file of customers (same format as `sample_data.csv`) to get each customer's churn probability and risk segment from the logistic-regression model. When the file also contains the true `Churn` column, the app estimates the net benefit of acting on the model, given a retention cost per customer that can be set in the app.
 
 ## Project structure
 
@@ -55,7 +58,7 @@ Using the streamlit web application is extremely simple:
 
 1. Clone the repository
     ```
-    git clone https://github.com/beatricecitterio/hacklab.git
+    git clone https://github.com/TommasoVezzoli/hacklab.git
     cd hacklab
     ```
 
@@ -64,10 +67,11 @@ Using the streamlit web application is extremely simple:
     pip install -r requirements.txt
     ```
 
-3. Run the web app
+3. Run the web app from the repository root (the app reads `data/`, `models/` and the sample files relative to it)
     ```
     streamlit run src/app.py
     ```
+    The complaint-drafting feature calls the OpenAI API: paste your own key in the app's key field.
 
 Alternatively, the web app can be found at [this link](https://hacklab-ai-team.streamlit.app/).
 
