@@ -57,44 +57,39 @@ do_churn = st.checkbox("Predict churn", value=False)
 complaint = st.text_area(label="Insert the complaint here. Erase it to clear the prediction.")
 
 if complaint:
-    draft_complaint_ = st.session_state.draft_complaint
-    input_churn_p_ = st.session_state.input_churn_p
-    draft_churn_p_ = st.session_state.draft_churn_p
-    
-    if st.session_state.input_complaint == complaint:
-        if not do_draft:
-            draft_complaint_ = None
-        if not do_churn:
-            input_churn_p_ = None
-            draft_churn_p_ = None
-        else:
-            if not do_draft: 
-                draft_churn_p_ = None
-        pass
-
-    else:
+    # Results are cached per complaint and computed only when their checkbox asks for them
+    if st.session_state.input_complaint != complaint:
         st.session_state.input_complaint = complaint
-        
-        with st.spinner("Analysing the complaint..."):
-            next_complaint = draft_future_complaint(complaint, api_key)
-            st.session_state.draft_complaint = next_complaint
+        st.session_state.draft_complaint = None
+        st.session_state.input_churn_p = None
+        st.session_state.draft_churn_p = None
 
-            models_path = os.path.join(os.getcwd(), "models")
-            vectorizer = joblib.load(os.path.join(models_path, "tfidf_vectorizer.pkl"))
-            model = joblib.load(os.path.join(models_path, "complaint_classifier.pkl"))
+    def churn_probability(text):
+        models_path = os.path.join(os.getcwd(), "models")
+        vectorizer = joblib.load(os.path.join(models_path, "tfidf_vectorizer.pkl"))
+        model = joblib.load(os.path.join(models_path, "complaint_classifier.pkl"))
+        return model.predict_proba(vectorizer.transform([text]))[0][1]
 
-            complaint_vec = vectorizer.transform([complaint])
-            st.session_state.input_churn_p = model.predict_proba(complaint_vec)[0][1]
-            next_complaint_vec = vectorizer.transform([next_complaint])
-            st.session_state.draft_churn_p = model.predict_proba(next_complaint_vec)[0][1]
+    with st.spinner("Analysing the complaint..."):
+        if do_draft and st.session_state.draft_complaint is None:
+            if not api_key:
+                st.warning("Insert an OpenAI API key to draft a complaint.")
+            else:
+                st.session_state.draft_complaint = draft_future_complaint(complaint, api_key)
+                if st.session_state.draft_complaint is None:
+                    st.error("Unable to draft a complaint: check the API key and try again.")
+        if do_churn and st.session_state.input_churn_p is None:
+            st.session_state.input_churn_p = churn_probability(complaint)
+        if do_churn and st.session_state.draft_complaint is not None and st.session_state.draft_churn_p is None:
+            st.session_state.draft_churn_p = churn_probability(st.session_state.draft_complaint)
 
-    if draft_complaint_ is not None:
+    if do_draft and st.session_state.draft_complaint is not None:
         st.write("Drafted complaint:")
-        st.write(draft_complaint_)
-    if input_churn_p_ is not None:
-        st.write(f"Predicted churn probability for the input complaint: **{input_churn_p_:.2%}**")
-    if draft_churn_p_ is not None:
-        st.write(f"Updated probability for the drafted one: **{draft_churn_p_:.2%}**")
+        st.write(st.session_state.draft_complaint)
+    if do_churn and st.session_state.input_churn_p is not None:
+        st.write(f"Predicted churn probability for the input complaint: **{st.session_state.input_churn_p:.2%}**")
+    if do_draft and do_churn and st.session_state.draft_churn_p is not None:
+        st.write(f"Updated probability for the drafted one: **{st.session_state.draft_churn_p:.2%}**")
         
 ### -------------------------------------------------- ###
 

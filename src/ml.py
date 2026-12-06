@@ -95,8 +95,8 @@ def simplify_services(df):
     else:
         df["ChargesDiscrepancy"] = 0
     
-    df["TechSupport_InternetSecurity"] = df[["TechSupport", "InternetSecurity"]].apply(
-        lambda x: 1 if 'Yes' in x.values else 0, axis=1)
+    # InternetSecurity is already 0/1 here, while TechSupport is still "Yes"/"No"
+    df["TechSupport_InternetSecurity"] = ((df["TechSupport"] == "Yes") | (df["InternetSecurity"] == 1)).astype(int)
     
     # Financial strain calculation
     if "MonthlyCharges" in df.columns and "tenure" in df.columns:

@@ -5,7 +5,8 @@ from sentence_transformers import SentenceTransformer
 from src.openai_api import send_request, build_prompt
 
 
-def draft_future_complaint(complaints: str, api_key: str) -> str:
+def draft_future_complaint(complaints: str, api_key: str) -> str | None:
+    """Draft the customer's likely next complaint; return None if the API request fails."""
 
     # Load the complaints
     complaints_df = pd.read_csv(os.path.join(os.getcwd(), 'data', 'Complaints.csv'))
@@ -49,7 +50,7 @@ def draft_future_complaint(complaints: str, api_key: str) -> str:
         api_key=api_key
     )
     if status_code != 200:
-            return "Error: Unable to process the request. Please try again later."
+        return None
     
     next_complaint = response.output[0].content[0].text
     # print("Next complaint prediction:")
@@ -60,4 +61,4 @@ def draft_future_complaint(complaints: str, api_key: str) -> str:
 if __name__ == "__main__":
     # Example usage
     complaints = "1: The streaming TV service frequently buffers or crashes, making it impossible for me to watch anything without interruptions. This has been ongoing despite my high monthly charges, and I am very frustrated with the lack of reliability."
-    draft_future_complaint(complaints)
+    print(draft_future_complaint(complaints, os.environ["OPENAI_API_KEY"]))
